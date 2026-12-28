@@ -187,6 +187,9 @@ Vertices have the following properties:
 
 * ``X``: the position on the X-axis of the vertex.
 * ``Y``: the position on the Y-axis of the vertex.
+* ``Radius``: distance from the diagram vertex to its nearest input point or finite
+  segment, in the same units as ``X`` and ``Y``. A manually created ``Vertex(x, y)``
+  has no generating site and its radius is ``None``.
 
 Edges have the following properties:
 

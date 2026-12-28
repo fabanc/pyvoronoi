@@ -1,5 +1,7 @@
 #pragma warning(disable : 4503)
 #include "voronoi.hpp"
+#include "boost/polygon/point_data.hpp"
+#include "boost/polygon/segment_data.hpp"
 #include "map"
 #include <unordered_set>
 
@@ -151,9 +153,25 @@ Segment VoronoiDiagram::GetSegment(int index){
 
 c_Vertex VoronoiDiagram::GetVertex(long long index){
 	const voronoi_diagram<double>::vertex_type* vertex = map_indexes_to_vertices[index];
-	double x = vertex->x();
-	double y = vertex->y();
-	return c_Vertex(x, y);
+	// Every incident cell is the same distance from the Voronoi vertex.
+	const auto* cell = vertex->incident_edge()->cell();
+	const auto source = cell->source_index();
+	const point_data<double> centre(vertex->x(), vertex->y());
+	double radius;
+	if (source < points.size()) {
+		const Point& p = points[source];
+		radius = euclidean_distance(centre, point_data<double>(p.X, p.Y));
+	} else {
+		const Segment& s = segments[source - points.size()];
+		const point_data<double> a(s.p0.X, s.p0.Y), b(s.p1.X, s.p1.Y);
+		if (cell->contains_point()) {
+			radius = euclidean_distance(centre,
+				cell->source_category() == SOURCE_CATEGORY_SEGMENT_END_POINT ? b : a);
+		} else {
+			radius = euclidean_distance(segment_data<double>(a, b), centre);
+		}
+	}
+	return c_Vertex(centre.x(), centre.y(), radius);
 }
 
 c_Edge VoronoiDiagram::GetEdge(long long index)
