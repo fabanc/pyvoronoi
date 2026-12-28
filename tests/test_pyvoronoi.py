@@ -63,6 +63,39 @@ class TestPyvoronoiAdd(TestCase):
         ])
 
 class TestPyvoronoiConstruct(TestCase):
+    def test_vertex_radius_for_input_points(self):
+        pv = pyvoronoi.Pyvoronoi(100)
+        for point in ([0, 0], [1.5, 0], [0, 2]):
+            pv.AddPoint(point)
+        pv.Construct()
+        # The centre of this right triangle's circumcircle is (0.75, 1).
+        self.assertAlmostEqual(pv.GetVertex(0).Radius, 1.25)
+        self.assertAlmostEqual(pv.GetVertices()[0].Radius, 1.25)
+        self.assertAlmostEqual(next(pv.EnumerateVertices())[1].Radius, 1.25)
+
+    def test_vertex_radius_for_segment_sites(self):
+        pv = pyvoronoi.Pyvoronoi(10)
+        corners = [[0, 0], [1.5, 0], [1.5, 1.5], [0, 1.5]]
+        for start, end in zip(corners, corners[1:] + corners[:1]):
+            pv.AddSegment([start, end])
+        pv.Construct()
+        vertices = pv.GetVertices()
+        centre, = [v for v in vertices if v.X == v.Y == 0.75]
+        self.assertAlmostEqual(centre.Radius, 0.75)
+        self.assertEqual([v.Radius for v in vertices if v is not centre], [0.0] * 4)
+
+    def test_vertex_radius_with_mixed_sites(self):
+        pv = pyvoronoi.Pyvoronoi(10)
+        pv.AddPoint([-1, 2])
+        pv.AddPoint([1, 2])
+        pv.AddSegment([[3, 0], [-3, 0]])
+        pv.Construct()
+        centre, = [v for v in pv.GetVertices() if v.X == 0 and v.Y == 1.25]
+        self.assertAlmostEqual(centre.Radius, 1.25)
+
+    def test_vertex_radius_without_a_diagram(self):
+        self.assertIsNone(pyvoronoi.Vertex(0, 0).Radius)
+
     def test_square(self):
         pv = pyvoronoi.Pyvoronoi(1)
         pv.AddSegment([[0, 0], [0, 1]])
