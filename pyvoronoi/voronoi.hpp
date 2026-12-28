@@ -268,8 +268,9 @@ namespace boost {
 struct c_Vertex {
 	double X;
 	double Y;
+	double radius;
 
-	c_Vertex(double x = 0, double y = 0) : X(x), Y(y) {}
+	c_Vertex(double x = 0, double y = 0, double radius = 0) : X(x), Y(y), radius(radius) {}
 
 	bool operator==(c_Vertex& other){
 	    return (X == other.X) && (Y==other.Y);

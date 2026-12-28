@@ -64,6 +64,7 @@ cdef extern from "voronoi.hpp":
     cdef struct c_Vertex:
         double X
         double Y
+        double radius
 
     cdef struct c_Edge:
         long long start
@@ -130,6 +131,7 @@ class Vertex:
         """
         self.X = x
         self.Y = y
+        self.Radius = None
 
 class Edge:
     """
@@ -439,7 +441,9 @@ cdef class Pyvoronoi:
         if index < 0 or index >= self.CountVertices():
             raise IndexError(index)
         c_vertex = self.thisptr.GetVertex(index)
-        return Vertex(c_vertex.X / self.SCALING_FACTOR, c_vertex.Y / self.SCALING_FACTOR)
+        vertex = Vertex(c_vertex.X / self.SCALING_FACTOR, c_vertex.Y / self.SCALING_FACTOR)
+        vertex.Radius = c_vertex.radius / abs(<double>self.SCALING_FACTOR)
+        return vertex
 
     def GetEdge(self, index: int) -> Edge:
         """Return  the edge at a given index. The list of edge is generated upon calling Construct.

@@ -1,5 +1,6 @@
 import struct
 import math
+from typing import Optional
 from cython.operator import dereference as deref
 
 def log_action(description):
@@ -17,6 +18,8 @@ class Vertex:
     This class represents any vertex generated when constructing Boost Voronoi output. Those vertices are referenced by edges
     and cells.
     """
+
+    Radius: Optional[float]
 
     def __init__(self, x: float, y: float) -> None:
         """
